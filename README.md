@@ -88,7 +88,7 @@ The second command takes about 15 minutes.
 
 ## Interactive simulation
 
-`docs/NWL_Interactive_Simulation.html` opens in a browser with a double click; no server is needed. The engine uses the same rules as the Python simulator. Because they do not run in the browser, it uses a weekly shape + AR(1) model instead of ARIMA and has no LSTM.
+`simulation/NWL_Interactive_Simulation.html` opens in a browser with a double click; no server is needed. The engine uses the same rules as the Python simulator. Because they do not run in the browser, it uses a weekly shape + AR(1) model instead of ARIMA and has no LSTM.
 
 To rebuild the file after changing the sources:
 
@@ -99,6 +99,8 @@ python -m simulation.export_data
 ```bash
 python -m simulation.build
 ```
+
+The build writes `simulation/dist/network_weather.html`; copy it over `simulation/NWL_Interactive_Simulation.html`.
 
 ## Report
 
@@ -120,9 +122,9 @@ python -m pytest
 |---|---|
 | `nwl/` | Simulation code |
 | `tests/` | Automated tests |
-| `simulation/` | Interactive browser simulation |
+| `simulation/` | Interactive browser simulation (`NWL_Interactive_Simulation.html`) and its sources |
 | `calibration/` | Sionna results |
-| `docs/` | Project proposal, final report (PDF) and the interactive simulation as a single HTML file |
+| `docs/` | Project proposal and final report (PDF) |
 | `paper/` | Final report (IEEE LaTeX) |
 | `report/` | Script and figures for the detailed Turkish report |
 | `data/` | Raw data, not in the repository |
