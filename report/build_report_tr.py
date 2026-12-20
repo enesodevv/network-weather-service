@@ -48,8 +48,8 @@ from nwl.traffic import daily_profile
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "results"
 FIGURES = ROOT / "report" / "figures"
-OUTPUT = ROOT / "report" / "NWL_Ayrintili_Rapor.pdf"
-SCREENSHOT = FIGURES / "simulasyon.jpg"
+OUTPUT = ROOT / "report" / "NWL_Detailed_Report_Turkish.pdf"
+SCREENSHOT = FIGURES / "simulation_view.jpg"
 INK = colors.HexColor("#14323d")
 ACCENT = colors.HexColor("#1b7f73")
 LINE = colors.HexColor("#c9d6da")
@@ -202,11 +202,11 @@ def draw_architecture(path: Path) -> None:
 def draw_figures() -> None:
     FIGURES.mkdir(exist_ok=True)
     plots.set_language("tr", figure_scale=0.72)
-    draw_architecture(FIGURES / "mimari.png")
-    plots.plot_main_results(pd.read_csv(RESULTS / "main.csv"), FIGURES / "ana.png")
-    plots.plot_sweeps(pd.read_csv(RESULTS / "sweeps.csv"), FIGURES / "tarama.png")
-    plots.plot_error_robustness(pd.read_csv(RESULTS / "errors.csv"), FIGURES / "dayaniklilik.png")
-    plots.plot_broadcast_loss(pd.read_csv(RESULTS / "broadcast.csv"), FIGURES / "yayin.png")
+    draw_architecture(FIGURES / "architecture.png")
+    plots.plot_main_results(pd.read_csv(RESULTS / "main.csv"), FIGURES / "main_results.png")
+    plots.plot_sweeps(pd.read_csv(RESULTS / "sweeps.csv"), FIGURES / "sweeps.png")
+    plots.plot_error_robustness(pd.read_csv(RESULTS / "errors.csv"), FIGURES / "robustness.png")
+    plots.plot_broadcast_loss(pd.read_csv(RESULTS / "broadcast.csv"), FIGURES / "broadcast_loss.png")
 
     cells = load_cells(TRAIN_DAYS)
     last = MILAN_NORMAL_END_DAY * SLOTS_PER_DAY
@@ -216,7 +216,7 @@ def draw_figures() -> None:
         for name, series in cells.items()
     }
     synthetic = daily_profile().reshape(-1, 15).mean(axis=1)
-    plots.plot_daily_shapes({**shapes, "Synthetic": synthetic}, FIGURES / "sekil.png")
+    plots.plot_daily_shapes({**shapes, "Synthetic": synthetic}, FIGURES / "daily_shapes.png")
     plots.set_language("en")
     return {
         name: float(np.corrcoef(shape, synthetic)[0, 1]) for name, shape in shapes.items()
@@ -335,7 +335,7 @@ def build() -> None:
     S += [p("3. Sistem tasarımı", H1),
           p("NWL tek yönlü bir protokoldür: baz istasyonu yayınlar, her ajan kendi başına karar verir. Baz "
             "istasyonu ajan başına bilgi tutmaz ve rezervasyon almaz."),
-          figure(FIGURES / "mimari.png", "Şekil 1. NWL'nin protokol yığınındaki yeri ve yük ölçüm döngüsü."),
+          figure(FIGURES / "architecture.png", "Şekil 1. NWL'nin protokol yığınındaki yeri ve yük ölçüm döngüsü."),
           p("Tahmin mesajı", H2),
           p("Baz istasyonu 15 dakikada bir, önümüzdeki 96 slotun (24 saat) tahminini yayınlar. Mesaj 486 bayttır "
             "ve hücreye yaklaşık 4,3 bit/s ek yük getirir. Bu yük ajan sayısıyla değişmez."),
@@ -415,7 +415,7 @@ def build() -> None:
             "1,2 km) tek hücre saydık. Yalnızca eğitim dönemine bakan kurallarla üç bölge seçtik:")]
     S += bullets(["<b>Merkez:</b> En çok trafiği olan blok.", "<b>Ortalama:</b> Trafiği ortanca olan blok.",
                   "<b>Akşam yoğun:</b> En yoğun çeyrek içinde akşam/öğlen oranı en yüksek blok."])
-    S += [Spacer(1, 4), figure(FIGURES / "sekil.png", "Şekil 2. Her serinin ortalama günü, kendi tepesine ölçeklenmiş (1 Kasım - 22 Aralık)."),
+    S += [Spacer(1, 4), figure(FIGURES / "daily_shapes.png", "Şekil 2. Her serinin ortalama günü, kendi tepesine ölçeklenmiş (1 Kasım - 22 Aralık)."),
           p(f"Şekil önemli bir şey gösteriyor: başta kullandığımız sentetik eğri yalnızca bir bölge tipine benziyor. "
             f"Ortalama güne korelasyonu akşam yoğun bölgede {n(correlation['Evening'],2)}, merkezde "
             f"{n(correlation['Centre'],2)}, ortalama bölgede {n(correlation['Average'],2)}. Merkezde akşam tepesi yoktur, "
@@ -476,7 +476,7 @@ def build() -> None:
             "kopya iki katına çıktığında yaklaşık 3 dB kazanç elde ettik.")]
 
     S += [p("8. Sonuçlar", H1), p("8.1 Ana karşılaştırma", H2),
-          figure(FIGURES / "ana.png", "Şekil 3. Ortalama günlük tepe yük, 10 tohum.")]
+          figure(FIGURES / "main_results.png", "Şekil 3. Ortalama günlük tepe yük, 10 tohum.")]
     rows = [["Senaryo", "Sentetik dk/gün", "Merkez dk/gün", "Akşam dk/gün", "Tepe / ortalama", "Gecikme (dk)", "İnsan kaybı", "İhlal"]]
     for label, s, f in [("(a) Ajan yok", "a", "-"), ("(b) Tahmini yok say", "b", "-"), ("(c) ARIMA, rastgelelik yok", "c", "ARIMA"),
                         ("(d) Hareketli ortalama", "d", "Hareketli ortalama"), ("(d) Dün aynı saat", "d", "Dün aynı saat"),
@@ -498,7 +498,7 @@ def build() -> None:
             f"(b) ile {pct(peak(ev_h,'b','-'))}, (d) ARIMA ile {pct(peak(ev_h,'d','ARIMA'))} oldu. Merkez ve ortalama "
             f"bölgede tatilde hiç tıkanıklık görülmedi."),
           p("8.2 Varsayımlara duyarlılık", H2),
-          figure(FIGURES / "tarama.png", "Şekil 4. Bir varsayım değişirken günlük tıkanık dakika, 5 tohum. Satırların dikey ölçekleri farklıdır."),
+          figure(FIGURES / "sweeps.png", "Şekil 4. Bir varsayım değişirken günlük tıkanık dakika, 5 tohum. Satırların dikey ölçekleri farklıdır."),
           ]
     S += bullets([
         f"<b>Ajan payı:</b> NWL'nin boş kapasiteye ihtiyacı var. Akşam yoğun bölgede %50 payda tıkanıklık {sw(EV,'Ajan payı',0.5,'b'):.0f} dakikadan "
@@ -519,7 +519,7 @@ def build() -> None:
             f"kullanmamak ({pct(reference[EV])}) bundan çok daha iyidir."),
           p(f"Çözüm olarak rastgele pencereyi beklenen hataya göre genişlettik. Aynı hatalarda tepe {pct(ev_wide.min())} "
             f"ile {pct(ev_wide.max())} arasında kaldı."),
-          figure(FIGURES / "dayaniklilik.png", "Şekil 5. Eklenen hatalarda (üst) ve zaman kaymalarında (alt) tepe yük, 10 tohum."),
+          figure(FIGURES / "robustness.png", "Şekil 5. Eklenen hatalarda (üst) ve zaman kaymalarında (alt) tepe yük, 10 tohum."),
           p(f"Zaman kayması daha az zararlı. Tepe çoğu durumda (b)'nin altında kalıyor. İstisna, akşam yoğun bölgede "
             f"tahminin 1-2 saat geç kalması: tepe {pct(shift[EV, -60.0])} ve {pct(shift[EV, -120.0])} oluyor, (b) ise "
             f"{pct(reference[EV])}. Bu testte güven değeri değişmediği için genişleyen pencerenin etkisi yoktur."),
@@ -533,7 +533,7 @@ def build() -> None:
           p("8.4 Yayın kaybı", H2),
           p("Mesaj kaybı beklediğimizden çok daha az zarar veriyor. Her tahmin 24 saati kapsadığı için ajan elindeki "
             "son tahmini kullanabilir. Hiç tahmini olmayan ajan ise işini hemen gönderir."),
-          figure(FIGURES / "yayin.png", "Şekil 6. Her ajan aynı oranda yayın kaybederse günlük tıkanık dakika (ARIMA, 10 tohum)."),
+          figure(FIGURES / "broadcast_loss.png", "Şekil 6. Her ajan aynı oranda yayın kaybederse günlük tıkanık dakika (ARIMA, 10 tohum)."),
           ]
     rows = [["Yayın kopyası", "Ortalama kayıp", "Sentetik tıkanık dk", "Merkez tıkanık dk", "Akşam tıkanık dk", "Akşam gecikme (dk)"]]
     for copies in (1.0, 2.0, 4.0):
