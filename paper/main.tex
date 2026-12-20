@@ -17,6 +17,7 @@
 \graphicspath{{figures/}}
 \newcommand{\repo}{\url{https://github.com/enesodevv/network-weather-service}}
 
+
 \begin{document}
 
 \title{Network Weather Service: A Congestion-Forecast Layer for AI Agents\thanks{CSE 476/575 term project, Fall 2026.}}
@@ -38,33 +39,30 @@ Student ID: 230104004174}
 \maketitle
 
 \begin{abstract}
-Mobile networks are reactive: a base station carries traffic as it arrives and never tells its users how busy the cell will be. Humans cannot wait, but AI agents running on their behalf have many delay-tolerant tasks, such as backups, report generation and model updates. We propose the \emph{Network Weather Layer} (NWL), a new layer between the application and transport layers. The base station forecasts its own load with a machine-learning model and broadcasts a 24-hour forecast every 15 minutes in a 486-byte message (about 4.3~bit/s). Each agent sends urgent tasks immediately and moves deferrable tasks to a \emph{random} minute inside a quiet window that widens with the forecast's own uncertainty. We evaluate NWL with a minute-level, closed-loop simulator of one cell driven by synthetic traffic and two months of real Milan traffic, and we calibrate cell capacity and broadcast loss with \textbf{NVIDIA Sionna}. With an ARIMA forecaster, daily congestion falls by 92\% in a city-centre cell and by 80\% in an evening-heavy cell, at the cost of about 2.5 hours of agent delay and with no missed deadlines. Without randomisation, agents herd into the same slot and push the peak to 316\% of capacity. A persistent forecast error shared by every agent is the main danger: with a fixed window the peak reaches 257\%, while the uncertainty-aware window keeps it at or below 95\%. All code, the Sionna calibration and an interactive browser simulation are open source.
+A base station carries traffic as it arrives and never tells its users how busy the cell will be. Humans cannot wait, but AI agents have many tasks that can, such as backups and model updates. We propose the \emph{Network Weather Layer} (NWL), a new layer between the application and transport layers. The base station forecasts its own load and broadcasts a 24-hour forecast every 15 minutes in a 486-byte message (about 4.3~bit/s). Agents send urgent tasks at once and move the rest to a \emph{random} time inside a quiet window that widens when the forecast is uncertain. We test NWL with a Python simulator of one cell, driven by synthetic and real Milan traffic, and we compute cell capacity and message loss with \textbf{NVIDIA Sionna}. With an ARIMA forecaster, daily congestion falls by 92\% in a city-centre cell and by 80\% in an evening-busy cell, at the cost of about 2.5 hours of agent delay and with no missed deadlines. Without randomness, agents herd into the same slot and the peak reaches 316\% of capacity. All code, the Sionna calibration and an interactive browser simulation are open source.
 \end{abstract}
 
 \begin{IEEEkeywords}
-mobile networks, load forecasting, AI agents, delay-tolerant traffic, herd effect, NVIDIA Sionna, simulation
+mobile networks, load forecasting, AI agents, delay-tolerant traffic, herd effect, NVIDIA Sionna
 \end{IEEEkeywords}
 
 \section{Introduction}
 
-Cellular load follows a strong daily rhythm, with a midday or evening peak depending on the area~\cite{barlacchi2015}. Humans use the network when they need it, so their traffic cannot be moved. AI agents are different: they work for their users around the clock, and a large share of their work can wait for hours. If agents knew when the cell would be quiet, they could move this work away from the peak. Today they do not know, so their traffic is added on top of the human peak and slows down human users.
+Cellular load follows a strong daily rhythm, with a midday or evening peak depending on the area~\cite{barlacchi2015}. Humans use the network when they need it, so their traffic cannot move. AI agents are different: much of their work can wait for hours. If agents knew when the cell would be quiet, they could send this work then. Today they do not know, so their traffic lands on top of the human peak.
 
-This paper proposes the \emph{Network Weather Service}: the network publishes a ``weather forecast'' of its own load, and agents plan around it. Sharing a forecast creates a new risk. If every agent is told that 03:00 is the quietest time, every agent goes at 03:00 and the quiet slot becomes the worst moment of the day. We call this the \emph{herd effect}, and we place it at the centre of the design.
-
-We answer three questions: (i) how much congestion a broadcast forecast removes and what it costs in agent delay; (ii) how accurate the forecast must be and which model is enough; (iii) how agents avoid creating a new peak, and whether this survives wrong forecasts.
+We let the network publish a ``weather forecast'' of its own load. This creates a new risk: if every agent hears that 03:00 is the quietest time, every agent goes at 03:00 and that slot becomes the busiest of the day. We call this the \emph{herd effect} and design around it.
 
 Our contributions are:
 \begin{itemize}
-\item \textbf{A new protocol layer.} NWL is a one-way broadcast protocol with a concrete byte format and a randomised, uncertainty-aware scheduling rule for agents (Section~\ref{sec:design}).
-\item \textbf{A closed-loop simulator in Python.} One cell is simulated minute by minute with synthetic and real Milan traffic, five forecasting models (moving average, two seasonal baselines, ARIMA and an LSTM), and a base station that only sees total load (Section~\ref{sec:method}).
-\item \textbf{Radio calibration with NVIDIA Sionna.} Cell capacity and the loss rate of the forecast message are computed with Sionna's system-level and physical-layer models instead of being assumed (Section~\ref{sec:sionna}).
-\item \textbf{Open-source code and an interactive simulation.} The full code base, tests, experiment scripts and a single-file browser simulation are public at \repo{} (Section~\ref{sec:impl}).
-\item \textbf{A design lesson.} The biggest danger is not a forecast with a large average error but a \emph{shared} error that all agents believe at once. A forecast protocol must carry its own uncertainty, and receivers must use it to spread out (Section~\ref{sec:results}).
+\item \textbf{A new protocol layer} with a concrete broadcast format and a randomised, uncertainty-aware scheduling rule (Section~\ref{sec:design}).
+\item \textbf{A closed-loop Python simulator} of one cell with synthetic and real traffic and five forecasting models (Section~\ref{sec:method}).
+\item \textbf{Radio calibration with NVIDIA Sionna} for cell capacity and broadcast loss (Section~\ref{sec:sionna}).
+\item \textbf{Open-source code and an interactive browser simulation}, both publicly available (Section~\ref{sec:impl}).
 \end{itemize}
 
 \section{Related Work}
 
-The 5G core's Network Data Analytics Function (NWDAF) produces load analytics and predictions for network functions and the operator~\cite{nwdaf}. IETF ALTO exposes network information to applications through a request--response interface~\cite{rfc7285}. Time-dependent pricing shifts user demand by changing prices across the day~\cite{ha2012tube}. NWL differs in two ways. First, the forecast is \emph{broadcast} to every device in the cell, so its cost does not grow with the number of agents and the base station keeps no per-agent state. Second, NWL targets autonomous agents that react to the same information at the same moment, so it treats their collective behaviour, the herd effect, as a first-class design problem.
+The 5G core's NWDAF produces load analytics for network functions and the operator~\cite{nwdaf}. IETF ALTO lets applications query network information~\cite{rfc7285}. Time-dependent pricing moves user demand with prices~\cite{ha2012tube}. NWL is different in two ways: it \emph{broadcasts} the forecast, so its cost does not grow with the number of agents, and it treats the herd behaviour of agents as a central design problem.
 
 \section{System Design}\label{sec:design}
 
@@ -94,118 +92,69 @@ The 5G core's Network Data Analytics Function (NWDAF) produces load analytics an
 \label{fig:arch}
 \end{figure}
 
-NWL is a one-way protocol (Fig.~\ref{fig:arch}): the base station broadcasts, and each agent decides on its own. The base station keeps no per-agent state and takes no reservations.
+NWL is one-way (Fig.~\ref{fig:arch}): the base station broadcasts and each agent decides alone. The base station keeps no per-agent state.
 
-\subsection{Forecast Message}
+\textbf{Forecast message.} Every 15 minutes the base station sends a forecast for the next 96 slots (24 hours): a 6-byte header (issue time, entry count) and one 5-byte entry per slot with \texttt{time\_slot}, \texttt{predicted\_load} and \texttt{confidence}. The message is 486 bytes, about 4.3~bit/s per cell. The confidence carries the expected error $e$ of the forecast as $c = 1 - e/0.5$; the base station measures $e$ from its own forecasts over the last two days.
 
-Every 15 minutes the base station broadcasts a forecast for the next 96 slots (24 hours) in the format of Table~\ref{tab:msg}. With a 6-byte header and 96 entries of 5 bytes, a message is 486 bytes, which adds about $486\cdot 8/900 \approx 4.3$~bit/s to the cell, independent of the number of agents.
-
-\begin{table}[t]
-\caption{NWL broadcast message format}
-\label{tab:msg}
-\centering
-\begin{tabular}{@{}llp{4.2cm}@{}}
-\toprule
-Field & Size & Meaning \\
-\midrule
-\texttt{issued\_minute} & 4 B & Header: minute the forecast was issued \\
-\texttt{entry\_count} & 2 B & Header: number of entries \\
-\texttt{time\_slot} & 2 B & Per entry: 15-minute slot index \\
-\texttt{predicted\_load} & 2 B & Per entry: load as a share of capacity, unit $10^{-3}$ \\
-\texttt{confidence} & 1 B & Per entry: $c\in[0,1]$, unit $10^{-2}$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The confidence field carries the forecast's expected absolute error $e$ in load units: $c = 1 - e/0.5$, so $c=1$ means no error and $c=0$ means an error of at least half the capacity. The base station measures $e$ separately for every horizon from its own forecasts over the last two days, so the value is honest for every trained model. The perfect and error-injected reference forecasters publish a fixed confidence that matches their expected error.
-
-\subsection{Agent Scheduler}
-
-Urgent tasks start immediately. A deferrable task with deadline $D$ and ideal duration $T$ may start in any slot up to $D - T - 30$~min (a 30-minute safety margin). For each candidate slot $s$, the scheduler computes a cautious load $\hat\ell_s + e_s$ (forecast plus expected error). Let $L$ and $e^\ast$ be the cautious load and expected error of the quietest slot. The agent then picks a \emph{uniformly random minute} among all slots with
+\textbf{Agent scheduler.} Urgent tasks start at once. A deferrable task may start in any slot that still meets its deadline with a 30-minute safety margin. For each slot $s$ the agent computes a cautious load $\hat\ell_s + e_s$. If $L$ and $e^\ast$ are the cautious load and error of the quietest slot, the agent picks a \emph{random minute} among all slots with
 \begin{equation}
-\hat\ell_s + e_s \le L + m + w\,e^\ast,
+\hat\ell_s + e_s \le L + 0.05 + w\,e^\ast, \qquad w = 2.
 \label{eq:window}
 \end{equation}
-where $m = 0.05$ is a fixed quiet margin and $w = 2$ is the error weight. The term $w e^\ast$ widens the window when the forecast is uncertain, because a small difference between two slots is then meaningless. We found this term during the experiments (Section~\ref{sec:robust}); it is the key design contribution of this work. An agent that has never heard a forecast sends at once; an agent that missed recent broadcasts uses the newest one it has.
+The term $w e^\ast$ widens the window when the forecast is uncertain, because small differences between slots are then meaningless. This term came out of our experiments (Section~\ref{sec:robust}) and is our main design contribution. An agent that has heard no forecast sends at once.
 
-\subsection{Closed Feedback Loop}
+\textbf{Feedback loop.} The base station only sees total load, so the models forecast total load, and the traffic that agents shift appears in the next forecast.
 
-The base station cannot separate human and agent traffic; it only measures total load. The forecasting models therefore predict total load, and the traffic that agents shift enters the measurement and then the next forecast. Models only see completed slots and never see the future.
+\section{Simulation Method}\label{sec:method}
 
-\section{Simulation Methodology}\label{sec:method}
+\textbf{Cell.} One cell is simulated minute by minute with a capacity of 132~Mbps (Section~\ref{sec:sionna}). When demand exceeds capacity, every flow slows by the same factor; human demand that cannot be served is lost, while agent tasks finish later. The cell is \emph{congested} above 80\% load.
 
-\subsection{Cell and Traffic Model}
+\textbf{Traffic.} Synthetic human traffic has a quiet night, a midday hill and an evening peak around 21:30. Agent tasks follow the same daily shape, because agents work for humans, and add 25\% to the human volume. Tasks send at 2~Mbps for about 10 minutes on average; 30\% are urgent, the rest can wait 2 to 12 hours.
 
-We simulate one cell minute by minute. If total demand exceeds the capacity $C = 132$~Mbps (Section~\ref{sec:sionna}), every flow is slowed by the same factor. Unserved human demand does not wait and is counted as lost; agent tasks keep sending their remaining data in the following minutes. The cell is congested when load exceeds 80\% of capacity.
-
-Synthetic human traffic has a night floor, a broad midday peak and a narrow evening peak around 21:30, with day-to-day variation and AR(1) noise. Agent tasks arrive with the same daily shape as human traffic, because agents work for humans; their volume is 25\% of the human volume. Each task sends at 2~Mbps for a log-normal duration with a mean of 10 minutes. 30\% of tasks are urgent (10 minutes of slack); the rest have a slack drawn uniformly from 2 to 12 hours.
-
-\subsection{Real Traffic: Milan}
-
-We use the Telecom Italia Big Data Challenge records for Milan (1 November 2013 to 1 January 2014)~\cite{barlacchi2015}, in the CESNET TS-Zoo conversion~\cite{tszoo}. The data give 10-minute internet activity on a $100\times100$ grid of squares of about 235~m. A square is not a base station, so we sum $5\times5$ blocks (about 1.2~km) into one cell and convert the series to 15-minute slots. Using only the training period, we choose three cells: \emph{Centre} (highest volume), \emph{Average} (median volume) and \emph{Evening} (highest evening-to-midday ratio among the busiest quarter). Loads are scaled so that the 99th percentile of training load equals 75\% of capacity. The first 42 days are used for training, 13--22 December as normal test days and 23 December--1 January as the holiday period.
+\textbf{Real data.} We use Telecom Italia's Milan records (Nov 2013--Jan 2014)~\cite{barlacchi2015,tszoo}. We treat a $5\times5$ block of the city grid (about 1.2~km) as one cell and pick three cells: \emph{Centre}, \emph{Average} and \emph{Evening}. The first 42 days train the models; 13--22 December are normal test days and 23 December--1 January is the holiday. Fig.~\ref{fig:shapes} shows why real data matter: our synthetic day only resembles the evening cell.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{milan_shapes.png}
-\caption{Average day of each Milan cell and of the synthetic curve, each scaled to its own peak (1 Nov--22 Dec 2013). The synthetic curve only resembles the evening cell.}
+\caption{Average day of the Milan cells and of the synthetic curve, each scaled to its own peak.}
 \label{fig:shapes}
 \end{figure}
 
-Fig.~\ref{fig:shapes} shows why real data matter: the synthetic curve correlates with the evening cell ($r = 0.87$) but not with the centre ($0.39$) or the average cell ($0.43$), whose load peaks at midday. We therefore run every scenario on the real series as well.
+\textbf{Forecasters.} Moving average (last 2 hours), same time yesterday, same time last week, ARIMA on the deviation from the weekly profile~\cite{statsmodels}, and a small LSTM~\cite{lstm,pytorch}. A \emph{perfect} forecaster that knows future human load is a reference point.
 
-\subsection{Forecasting Models}
-
-The base station uses one of five models, each producing all 96 slots at once: a \emph{moving average} of the last 2 hours (a flat line); \emph{same time yesterday}; \emph{same time last week}; a \emph{deseasonalised ARIMA(2,0,1)} that removes the mean weekly profile and models the residual~\cite{statsmodels}; and a \emph{small LSTM}~\cite{lstm} with 32 hidden units implemented in PyTorch~\cite{pytorch}, which reads the last 24 hours of load together with time-of-day and day-of-week features. A \emph{perfect} forecaster that knows the future human load serves as a reference point. It cannot know where agents will move, so it is not an upper bound.
-
-\subsection{Scenarios and Metrics}
-
-We compare four scenarios: (a) no agents; (b) agents ignore the forecast and send on arrival (today's behaviour); (c) agents follow the forecast without randomisation and start at the first minute of the quietest slot; (d) full NWL with the rule in~\eqref{eq:window}. Every scenario sees the same human traffic and the same tasks, so differences come only from agent behaviour. Each run lasts 10 days; the first and last days are excluded, leaving 8 measured days. Main results use 10 seeds and sweeps use 5. The metrics are the mean daily peak load, peak-to-average ratio, congested minutes per day, lost human demand, mean agent delay (arrival to completion) and the share of missed deadlines.
+\textbf{Scenarios.} (a) no agents; (b) agents ignore the forecast (today); (c) agents follow the forecast without randomness; (d) full NWL. All scenarios see the same people and the same tasks. Each run covers 8 measured days; main results use 10 seeds.
 
 \section{Radio Calibration with NVIDIA Sionna}\label{sec:sionna}
 
-Our cell simulator has no radio detail, so we computed its two radio-dependent numbers with \textbf{NVIDIA Sionna 2.2}~\cite{sionna}, an open-source, GPU-accelerated library for link- and system-level simulation of 5G and beyond. Sionna runs once; the simulator only reads the stored results (\texttt{calibration/*.json}).
+Our cell model has no radio detail, so we computed its two radio numbers with \textbf{NVIDIA Sionna 2.2}~\cite{sionna}, an open-source library for 5G link- and system-level simulation. Sionna runs once and stores its results in \texttt{calibration/}.
 
-\subsection{Cell Capacity (Sionna SYS)}
-
-We built a 3GPP urban macro (UMa) deployment~\cite{tr38901} with a hexagonal grid of 21 sectors, 10 users per sector and 8 random drops, at 3.5~GHz with 100~MHz bandwidth (273 resource blocks, 30~kHz subcarrier spacing), 49~dBm transmit power, a 7~dB noise figure and fully loaded neighbour cells. From the channel we obtained each user's mean SINR. We then ran Sionna's proportional-fair scheduler, inner-loop link adaptation (10\% BLER target), EESM and PHY abstraction slot by slot for 400 slots with per-resource-block Rayleigh fading, and counted delivered bits with a 75\% downlink TDD share. Table~\ref{tab:capacity} shows the result; we use the 10-user value, 132~Mbps. About 15\% of users fall below $-5$~dB, where the lowest MCS cannot serve them, and are excluded, otherwise the proportional-fair scheduler would waste resources on them. The model has no MIMO, so the capacity is conservative.
+\textbf{Cell capacity (Sionna SYS).} We built a 3GPP urban macro network~\cite{tr38901} at 3.5~GHz with 100~MHz bandwidth, 21 sectors and fully loaded neighbour cells. Sionna's proportional-fair scheduler, link adaptation and PHY abstraction then ran slot by slot with fading. Table~\ref{tab:capacity} shows the result; we use 132~Mbps (10 users). About 15\% of users are below $-5$~dB and cannot be served.
 
 \begin{table}[t]
-\caption{Downlink cell capacity computed with Sionna SYS}
+\caption{Downlink cell capacity from Sionna SYS}
 \label{tab:capacity}
 \centering
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-Active users in the cell & 1 & 5 & 10 & 20 \\
+Active users & 1 & 5 & 10 & 20 \\
 \midrule
-Capacity (Mbps) & 101.1 & 122.8 & \textbf{131.9} & 159.1 \\
+Capacity (Mbps) & 101 & 123 & \textbf{132} & 159 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Broadcast Delivery (Sionna PHY)}
+\textbf{Broadcast delivery (Sionna PHY).} The 486-byte message is sent with 5G LDPC coding~\cite{ts38212} (rate 1/3) and QPSK over a fading channel. A receiver can combine several copies of the message; each doubling gains about 3.5~dB. Over the cell's SINR distribution, the message is lost 35.0\% of the time with one copy, 19.3\% with two and 8.7\% with four. Even four copies use a negligible share of the cell.
 
-The 486-byte message is encoded with the 5G LDPC code~\cite{ts38212} at rate 1/3, mapped to QPSK and sent over a block-fading channel (fading shared by 48 symbols and interleaved across frequency) with AWGN, using 400 messages per SNR point from $-14$ to $6$~dB. A receiver can combine the log-likelihood ratios of several copies of the same message. Each doubling of the copies gives about 3.5~dB of gain. Applying the measured message-error curves to the Sionna SINR distribution of the cell gives a mean loss of 35.0\% with one copy, 19.3\% with two and 8.7\% with four. Four copies cost only about 23{,}000 resource elements per 15 minutes, a negligible share of the cell.
+\section{Code and Interactive Simulation}\label{sec:impl}
 
-\section{Implementation and Open-Source Artifacts}\label{sec:impl}
+The whole project is public at \repo{}~\cite{repo}. It contains the simulator (\texttt{nwl/}, using NumPy, pandas, statsmodels and PyTorch), the Sionna scripts and results, one command per experiment, an automated \texttt{pytest} suite, and all result files. Every random draw uses a fixed seed, so every number in this paper can be regenerated.
 
-The whole project is publicly available at \repo{}~\cite{repo}. It contains:
-\begin{itemize}
-\item \texttt{nwl/}: the Python simulator (NumPy, pandas, statsmodels, PyTorch): traffic and task generation, the byte-level protocol encoder/decoder, base station and forecasters, the NWL receiver and scheduler, the cell simulator, metrics and plots.
-\item \texttt{nwl/sionna\_*.py}: the Sionna calibration of cell capacity and broadcast loss, with stored results in \texttt{calibration/}.
-\item \texttt{nwl/experiments.py}: one command per experiment (\texttt{main}, \texttt{sweeps}, \texttt{errors}, \texttt{broadcast}), each writing a CSV file to \texttt{results/}; a final command draws all figures.
-\item \texttt{tests/}: an automated \texttt{pytest} suite covering the traffic model, protocol encoding, scheduler, simulator, forecasters and data pipeline.
-\item \texttt{simulation/}: an interactive browser simulation.
-\end{itemize}
-Every random draw comes from a fixed seed, so all tables and figures in this paper can be regenerated with the commands in the repository's README.
-
-\subsection{Interactive Browser Simulation}
-
-To make the results tangible we built \emph{Network Weather}, a single HTML file that runs without a server (Fig.~\ref{fig:sim}). It re-implements the cell, task and scheduler rules of the Python simulator in JavaScript and uses the real Milan traces and the Sionna values. A 10-day run takes about 40~ms, so results update immediately when a setting changes. The user can choose the traffic trace, forecast model, agent share, urgent share, longest deadline, forecast error and number of broadcast copies, and can switch the widening window on and off. Ready-made presets reproduce the main findings: the normal day, the herd effect, a bad forecast and its fix, weak coverage and too many agents. The cell view shows agents sending, waiting and failing to hear the forecast; a strip shows the next 24 hours of forecast and the quiet window; and the latest broadcast is shown as real protocol bytes. Because the browser cannot run statsmodels or PyTorch, it uses a lighter ``weekly shape + AR(1)'' model instead of ARIMA and has no LSTM. Its trends match the Python results (for example, with a perfect forecast in the evening cell, a peak of 88\% for (b) and 82\% for (d), against 89\% and 83\% in Python), but all numbers in this paper come from Python.
+We also built \emph{Network Weather}, an interactive simulation in a single HTML file that runs in any browser (Fig.~\ref{fig:sim}). It uses the same rules as the Python simulator, the real Milan traces and the Sionna values, and a 10-day run takes about 40~ms. Users can change the traffic, forecast model, agent share, deadlines, forecast error and broadcast copies, and ready-made presets show the herd effect, a bad forecast and its fix, and weak coverage. It uses a lighter forecast model than ARIMA, so all numbers in this paper come from Python.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{simulation_view.jpg}
-\caption{The interactive browser simulation, here in the herd-effect scenario (c): agents in the cell, scenario metrics and the broadcast 24-hour forecast with its quiet window.}
+\caption{The interactive browser simulation in the herd-effect scenario (c).}
 \label{fig:sim}
 \end{figure}
 
@@ -213,10 +162,10 @@ To make the results tangible we built \emph{Network Weather}, a single HTML file
 
 \subsection{Forecast Accuracy}
 
-All models were trained on the first 42 days and scored with 24-hour forecasts issued every 6 hours on unseen days (Table~\ref{tab:mae}). There is no single winner. On normal days ARIMA wins on three of the four series and \emph{same time last week} wins in the average cell. During the Christmas holiday, which never appears in training, the simplest model, \emph{same time yesterday}, is best everywhere, because the learned weekly shape no longer applies. The moving average is far behind.
+Table~\ref{tab:mae} shows the forecast error on days the models never saw. There is no single winner: ARIMA is best on most normal days, but during the Christmas holiday, which never appears in training, the simplest model, \emph{same time yesterday}, wins. The moving average is far behind.
 
 \begin{table}[t]
-\caption{Forecast MAE (load units, 24-hour horizon average)}
+\caption{Forecast mean absolute error (load units)}
 \label{tab:mae}
 \centering
 \setlength{\tabcolsep}{3.5pt}
@@ -244,97 +193,64 @@ LSTM & 0.023 & 0.037 & 0.020 & 0.040 & 0.197 & 0.066 & 0.112 \\
 \label{fig:main}
 \end{figure*}
 
-\begin{table*}[t]
-\caption{Main results on normal days (mean of 10 seeds, 8 measured days each)}
+\begin{table}[t]
+\caption{Main results, normal days (10 seeds)}
 \label{tab:main}
 \centering
-\begin{tabular}{@{}lccc|ccccc@{}}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lccc|ccc@{}}
 \toprule
-& \multicolumn{3}{c|}{Congested min/day} & \multicolumn{5}{c}{Evening cell} \\
-Scenario & Synthetic & Centre & Evening & Peak & Peak/avg. & Delay (min) & Lost human demand & Missed deadlines \\
+& \multicolumn{3}{c|}{Congested min/day} & \multicolumn{3}{c}{Evening cell} \\
+Scenario & Synth. & Centre & Even. & Peak & Delay & Missed \\
 \midrule
-(a) No agents & 27.6 & 0.0 & 0.0 & 64\% & 1.38 & 0.0 & 0.00\% & 0.00\% \\
-(b) Ignore forecast & 154.8 & 43.6 & 51.3 & 89\% & 1.52 & 10.5 & 0.00\% & 0.00\% \\
-(c) ARIMA, no randomisation & 123.8 & 3.4 & 66.8 & 316\% & 5.14 & 133.1 & 0.89\% & 0.12\% \\
-(d) Moving average & 141.8 & 36.6 & 35.4 & 88\% & 1.50 & 147.2 & 0.00\% & 0.00\% \\
-(d) Same time yesterday & 89.2 & 7.1 & 22.0 & 85\% & 1.44 & 155.6 & 0.00\% & 0.00\% \\
-(d) Same time last week & 87.5 & 3.3 & 16.7 & 85\% & 1.44 & 153.8 & 0.00\% & 0.00\% \\
-(d) \textbf{ARIMA} & 85.2 & \textbf{3.3} & \textbf{10.2} & 83\% & 1.40 & 144.1 & 0.00\% & 0.00\% \\
-(d) Small LSTM & 86.1 & 3.8 & 10.1 & 83\% & 1.41 & 154.8 & 0.00\% & 0.00\% \\
-(d) Perfect forecast & 81.7 & 0.6 & 5.7 & 83\% & 1.41 & 152.9 & 0.00\% & 0.00\% \\
+(a) No agents & 27.6 & 0.0 & 0.0 & 64\% & -- & -- \\
+(b) Ignore forecast & 154.8 & 43.6 & 51.3 & 89\% & 10 min & 0\% \\
+(c) ARIMA, no randomness & 123.8 & 3.4 & 66.8 & 316\% & 133 min & 0.12\% \\
+(d) Moving average & 141.8 & 36.6 & 35.4 & 88\% & 147 min & 0\% \\
+(d) \textbf{ARIMA} & 85.2 & \textbf{3.3} & \textbf{10.2} & 83\% & 144 min & 0\% \\
+(d) LSTM & 86.1 & 3.8 & 10.1 & 83\% & 155 min & 0\% \\
+(d) Perfect forecast & 81.7 & 0.6 & 5.7 & 83\% & 153 min & 0\% \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
 
-Table~\ref{tab:main} and Fig.~\ref{fig:main} summarise the main experiment.
+Table~\ref{tab:main} and Fig.~\ref{fig:main} give the main results:
 \begin{itemize}
-\item \textbf{Agents create congestion.} In the evening cell the peak rises from 64\% without agents to 89\% when agents ignore the forecast, and congestion rises from 0 to 51.3 minutes per day.
-\item \textbf{NWL works on real traffic.} With ARIMA, congestion falls from 43.6 to 3.3 minutes per day in the centre (\textbf{$-$92\%}) and from 51.3 to 10.2 in the evening cell (\textbf{$-$80\%}). The evening peak falls to 83\%, equal to the perfect forecast. The cost is an average agent delay of about 2.5 hours, and no deadline is missed.
-\item \textbf{Randomisation is essential.} Without it, every agent picks the same slot and the evening peak reaches 316\% of capacity, with 0.89\% of human demand lost and 0.12\% of deadlines missed.
-\item \textbf{A flat forecast is not enough.} The moving average does not show quiet periods, so its gain is small.
+\item \textbf{Agents create congestion.} In the evening cell the peak rises from 64\% to 89\% when agents ignore the forecast.
+\item \textbf{NWL works on real traffic.} With ARIMA, congestion falls from 43.6 to 3.3 minutes per day in the centre (\textbf{$-$92\%}) and from 51.3 to 10.2 in the evening cell (\textbf{$-$80\%}). Agents wait about 2.5 hours, and no deadline is missed.
+\item \textbf{Randomness is essential.} Without it the evening peak reaches 316\% of capacity and 0.89\% of human demand is lost.
+\item \textbf{A flat forecast is not enough.} The moving average shows no quiet periods, so its gain is small.
 \end{itemize}
-During the holiday, forecasts get worse but load is lower, so the cell is not stressed: the evening peak is 77\% for (b) and 75\% for (d) with ARIMA, and the centre and average cells see no congestion under (b) or (d).
 
 \subsection{Robustness to Forecast Errors}\label{sec:robust}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.85\textwidth]{robustness.png}
-\caption{Peak load under injected forecast errors (top) and forecast time shifts (bottom), full NWL with a perfect forecast plus error, 10 seeds. Orange: fixed window ($w=0$); blue: widening window ($w=2$). The dashed line is scenario (b).}
+\caption{Peak load with injected forecast errors (top) and time shifts (bottom), 10 seeds. Orange: fixed window ($w=0$); blue: widening window ($w=2$). Dashed line: scenario (b).}
 \label{fig:robust}
 \end{figure*}
 
-This experiment produced the most important lesson of the project. Our first test added fresh random noise to every broadcast, and the system looked very robust. We then made the test realistic: the error curve stays the same from broadcast to broadcast, as a real model's bias would. ``Independent'' errors vary freely from slot to slot; ``long-lasting'' errors are correlated across slots (AR coefficient 0.95). The results were very different (Fig.~\ref{fig:robust}).
-
-A persistent error creates a false quiet dip in the forecast. Because every agent sees the same wrong forecast, they all gather in the dip. With a fixed window, the evening peak reached \textbf{257\%}, far worse than not using the forecast at all (89\%). With the window widened by the expected error ($w=2$ in~\eqref{eq:window}), the same errors kept the peak between \textbf{82\% and 95\%}. Time shifts are less harmful: the peak mostly stays below scenario (b). The exception is a forecast that is 1--2 hours late in the evening cell (90\% and 95\% against 89\%). In this test the confidence value does not change, so the widening window has no effect.
-
-Widening the window is insurance: it greatly improves the worst case but costs a little when the forecast is already good (Table~\ref{tab:window}). For the seasonal baselines it cuts evening congestion by a factor of four, while for ARIMA and LSTM, whose errors are small, a fixed window is slightly better.
-
-\begin{table}[t]
-\caption{Congested min/day with a fixed or widening window}
-\label{tab:window}
-\centering
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-& \multicolumn{2}{c}{Evening cell} & \multicolumn{2}{c}{Centre cell} \\
-\cmidrule(lr){2-3}\cmidrule(l){4-5}
-Forecaster & Fixed & Widening & Fixed & Widening \\
-\midrule
-Same time yesterday & 91.9 & 22.0 & 3.5 & 7.1 \\
-Same time last week & 65.9 & 16.7 & 3.3 & 3.3 \\
-ARIMA & 9.9 & 10.2 & 1.0 & 3.3 \\
-Small LSTM & 4.9 & 10.1 & 1.2 & 3.8 \\
-\bottomrule
-\end{tabular}
-\end{table}
+We added a forecast error that stays the same from one broadcast to the next, as a real model's bias would (Fig.~\ref{fig:robust}). Such an error creates a false quiet dip, and since every agent hears the same forecast, they all gather in it. With a fixed window the evening peak reached \textbf{257\%}, far worse than using no forecast (89\%). With the window in~\eqref{eq:window}, the same errors kept the peak between \textbf{82\% and 95\%}. Time shifts of up to two hours did much less harm. Widening the window is insurance: it costs a little when the forecast is already very good, but protects against the worst case.
 
 \subsection{Broadcast Loss}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.85\textwidth]{broadcast_loss.png}
-\caption{Congested minutes per day when every agent loses the same share of broadcasts (ARIMA, 10 seeds). The dashed line is scenario (b).}
-\label{fig:loss}
-\end{figure*}
-
-Message loss hurts much less than expected (Fig.~\ref{fig:loss}). Every forecast covers 24 hours, so an agent can use the last one it heard; even with 95\% of broadcasts lost uniformly, evening congestion only rises from 9.4 to 12.0 minutes per day. Only when nothing is heard does the system fall back to scenario (b).
-
-With the Sionna loss curves (Table~\ref{tab:loss}) results are worse than with the same average loss spread uniformly. Under uniform loss every agent's forecast is a little old; with a realistic SINR distribution, agents at the cell edge never hear the forecast and send at once. \emph{Coverage matters more than average delivery.} Adding copies fixes this cheaply.
+Lost messages hurt little: each forecast covers 24 hours, so an agent can use the last one it heard. Even with 95\% of broadcasts lost evenly, evening congestion only rises from 9.4 to 12.0 minutes per day. With the Sionna loss values (Table~\ref{tab:loss}) results are somewhat worse, because agents at the cell edge never hear the forecast and send at once. \emph{Coverage matters more than average delivery}, and extra copies fix it cheaply.
 
 \begin{table}[t]
-\caption{Broadcast loss calibrated with Sionna (ARIMA, 10 seeds)}
+\caption{Broadcast loss from Sionna (ARIMA, 10 seeds)}
 \label{tab:loss}
 \centering
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}cccccc@{}}
+\begin{tabular}{@{}ccccc@{}}
 \toprule
-& Mean & \multicolumn{3}{c}{Congested min/day} & Evening \\
-\cmidrule(lr){3-5}
-Copies & loss & Synth. & Centre & Evening & delay (min) \\
+& Mean & \multicolumn{3}{c}{Congested min/day} \\
+\cmidrule(l){3-5}
+Copies & loss & Synth. & Centre & Evening \\
 \midrule
-1 & 35.0\% & 113.4 & 8.0 & 13.5 & 109.1 \\
-2 & 19.3\% & 102.2 & 5.0 & 12.3 & 125.0 \\
-4 & 8.7\% & 92.3 & 3.2 & 11.4 & 135.2 \\
+1 & 35.0\% & 113.4 & 8.0 & 13.5 \\
+2 & 19.3\% & 102.2 & 5.0 & 12.3 \\
+4 & 8.7\% & 92.3 & 3.2 & 11.4 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -344,29 +260,23 @@ Copies & loss & Synth. & Centre & Evening & delay (min) \\
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{sweeps.png}
-\caption{Congested minutes per day while one assumption changes, (b) against (d) with ARIMA, 5 seeds. Row scales differ.}
+\caption{Congested minutes per day while one assumption changes: (b) against (d) with ARIMA, 5 seeds.}
 \label{fig:sweeps}
 \end{figure*}
 
-Most of our parameters are assumptions, so we changed them one at a time (Fig.~\ref{fig:sweeps}). The exact percentages change, but the order of the scenarios does not.
-\begin{itemize}
-\item \textbf{Agent share.} NWL needs spare capacity. At 50\% agent traffic, evening congestion falls from 456 to 289 minutes per day; at 75\% there is no quiet time left and the gain disappears (886 vs.\ 882).
-\item \textbf{Deadline.} This is the strongest lever. With at most 4 hours of slack the centre gain is small (43 to 32 minutes); with 24 hours congestion almost vanishes (0.4 minutes) but agents wait about 5 hours.
-\item \textbf{Urgent share.} The gain shrinks as less work can move but remains at 70\% urgent tasks (centre: 43 to 19 minutes).
-\item \textbf{Congestion threshold.} Thresholds of 0.7, 0.8 and 0.9 do not change the order of the scenarios.
-\end{itemize}
+We changed our assumptions one at a time (Fig.~\ref{fig:sweeps}). The exact numbers change, but the order of the scenarios does not. NWL needs spare capacity: at 75\% agent traffic there is no quiet time left and the gain disappears. Longer deadlines are the strongest lever: with 24 hours, centre congestion almost vanishes, but agents wait about 5 hours. More urgent tasks shrink the gain, yet at 70\% urgent tasks the centre still drops from 43 to 19 minutes.
 
 \section{Limitations}
 
-The results should be read with these limitations in mind. The congestion threshold, load scale, agent share, task sizes and deadlines are assumptions, and no real agent workload data exist yet; real agents may not follow the human daily shape. A $5\times5$ block stands in for a real cell, and one block of each type was tested. Seeds change tasks and scheduling choices but not human traffic. The error weight $w=2$ was chosen by looking at the synthetic and evening results, without a formal search. The load meter does not count the slowdown of tasks during congestion. In the broadcast-loss experiment, the simulator only records a broadcast for slots in which a deferrable task arrives; an agent that missed recent broadcasts and reaches back to a slot with no recorded broadcast sends at once. This makes broadcast loss look slightly more harmful than it is, mainly at night. We assume that all agents follow the rule and that broadcasts are authentic; misbehaving agents and spoofed forecasts were not studied. The Sionna capacity depends on the chosen band and on a single-antenna setup. The Milan data date from 2013--2014.
+Agent workloads, deadlines and the load scale are assumptions, since no real agent traffic data exist yet. A $5\times5$ block stands in for a real cell, and one cell of each type was tested. The error weight $w=2$ was chosen by inspection, not by a formal search. We assume that agents follow the rule and that broadcasts are genuine. The Sionna capacity uses a single antenna, and the Milan data are from 2013. Finally, in the broadcast-loss experiment the simulator only records a broadcast in slots where a deferrable task arrives, which makes message loss look slightly worse than it is.
 
 \section{Conclusion}
 
-A small one-way forecast broadcast of about 4.3~bit/s can move deferrable traffic away from busy hours, as long as agents randomise and take uncertainty into account. On real Milan traffic it reduced daily congestion by 80--92\%, at the cost of a few hours of agent delay. The main lesson concerns collective behaviour: the biggest danger is not a forecast with a large average error but a shared error that many agents believe at the same time. A forecast protocol must therefore carry its own uncertainty, and receivers must use it to spread out. The calibration with NVIDIA Sionna showed that message loss is manageable and that coverage at the cell edge matters more than average delivery. Future work includes a principled rule for the window width, more cells, real agent workloads, misbehaving agents, broadcast authentication and a capacity model that depends on neighbour-cell load.
+A tiny forecast broadcast of about 4.3~bit/s can move patient agent traffic away from busy hours, as long as agents pick random times and account for uncertainty. On real Milan traffic it cut daily congestion by 80--92\% at the cost of a few hours of agent delay. The main lesson is about collective behaviour: the biggest danger is not a bad forecast but a wrong one that every agent believes at once, so a forecast must carry its own uncertainty. Future work includes a principled rule for the window size, more cells, real agent workloads and authenticated broadcasts.
 
 \section*{Code and Data Availability}
 
-Source code, tests, Sionna calibration, experiment results and the interactive simulation: \repo. The Milan data are available from~\cite{tszoo} under the Open Database License.
+Code, tests, Sionna calibration, results and the interactive simulation: \repo. The Milan data are available from~\cite{tszoo} under the Open Database License.
 
 \begin{thebibliography}{00}
 \bibitem{barlacchi2015} G. Barlacchi \emph{et al.}, ``A multi-source dataset of urban life in the city of Milan and the Province of Trentino,'' \emph{Scientific Data}, vol.~2, art.~150055, 2015, doi: 10.1038/sdata.2015.55.
