@@ -124,6 +124,6 @@ python -m pytest
 | `calibration/` | Sionna results |
 | `docs/` | Project proposal, final report (PDF) and the interactive simulation as a single HTML file |
 | `paper/` | Final report (IEEE LaTeX) |
-| `report/` | Detailed Turkish report and source-code appendix |
+| `report/` | Script for the detailed Turkish report, its figures and the source-code appendix |
 | `data/` | Raw data, not in the repository |
 | `results/` | Generated figures and tables |
