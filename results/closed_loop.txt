@@ -12,8 +12,6 @@ Sentetik
 (d) Dün aynı saat                      96%     90.0     0.00    159.3     0.00
 (c) Geçen hafta aynı saat             277%    123.2     0.77    154.9     0.04
 (d) Geçen hafta aynı saat              93%     81.8     0.00    159.9     0.00
-/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:679: EstimationWarning: Non-stationary starting autoregressive parameters found. Using zeros as starting parameters.
-/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:679: EstimationWarning: Non-invertible starting MA parameters found. Using zeros as starting parameters.
 (c) ARIMA                             253%    117.4     0.56    158.9     0.03
 (d) ARIMA                              92%     76.7     0.00    159.5     0.00
 (c) LSTM                              133%     98.5     0.09    158.9     0.00
@@ -31,7 +29,6 @@ Merkez, normal
 (d) Dün aynı saat                      79%      7.6     0.00    198.7     0.00
 (c) Geçen hafta aynı saat             112%     19.4     0.02    204.6     0.00
 (d) Geçen hafta aynı saat              78%      6.2     0.00    198.0     0.00
-/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:679: EstimationWarning: Non-stationary starting autoregressive parameters found. Using zeros as starting parameters.
 (c) ARIMA                              97%      8.5     0.00    196.2     0.00
 (d) ARIMA                              70%      1.9     0.00    188.2     0.00
 (c) LSTM                               69%      2.2     0.00    204.3     0.00
@@ -49,10 +46,6 @@ Merkez, tatil
 (d) Dün aynı saat                      56%      0.0     0.00    183.5     0.00
 (c) Geçen hafta aynı saat             114%      8.9     0.03    209.9     0.00
 (d) Geçen hafta aynı saat              52%      0.2     0.00    204.1     0.00
-/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:679: EstimationWarning: Non-stationary starting autoregressive parameters found. Using zeros as starting parameters.
-/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:679: EstimationWarning: Non-invertible starting MA parameters found. Using zeros as starting parameters.
-/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:737: ConvergenceWarning: Maximum Likelihood optimization failed to converge. Check mle_retvals
-  mlefit = super().fit(
 (c) ARIMA                             117%      6.8     0.06    127.8     0.00
 (d) ARIMA                              45%      0.0     0.00    134.2     0.00
 (c) LSTM                               46%      0.0     0.00    182.9     0.00
@@ -70,9 +63,6 @@ Ortalama, normal
 (d) Dün aynı saat                      57%      0.0     0.00    177.3     0.00
 (c) Geçen hafta aynı saat             149%     17.0     0.09    185.6     0.00
 (d) Geçen hafta aynı saat              56%      0.0     0.00    180.0     0.00
-/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:679: EstimationWarning: Non-stationary starting autoregressive parameters found. Using zeros as starting parameters.
-/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:737: ConvergenceWarning: Maximum Likelihood optimization failed to converge. Check mle_retvals
-  mlefit = super().fit(
 (c) ARIMA                             116%      9.1     0.02    173.1     0.00
 (d) ARIMA                              49%      0.0     0.00    165.0     0.00
 (c) LSTM                               51%      0.0     0.00    188.2     0.00
@@ -90,9 +80,6 @@ Ortalama, tatil
 (d) Dün aynı saat                      47%      0.0     0.00    166.0     0.00
 (c) Geçen hafta aynı saat             136%     14.9     0.09    198.5     0.00
 (d) Geçen hafta aynı saat              44%      0.0     0.00    185.8     0.00
-/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:679: EstimationWarning: Non-stationary starting autoregressive parameters found. Using zeros as starting parameters.
-/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:737: ConvergenceWarning: Maximum Likelihood optimization failed to converge. Check mle_retvals
-  mlefit = super().fit(
 (c) ARIMA                             117%      8.7     0.06    133.6     0.00
 (d) ARIMA                              40%      0.0     0.00    139.1     0.00
 (c) LSTM                               46%      0.0     0.00    170.2     0.00
@@ -110,8 +97,6 @@ Akşam yoğun, normal
 (d) Dün aynı saat                     114%     95.8     0.10    150.7     0.00
 (c) Geçen hafta aynı saat             332%    110.9     1.75    145.4     0.23
 (d) Geçen hafta aynı saat             131%     72.3     0.20    148.4     0.00
-/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:679: EstimationWarning: Non-stationary starting autoregressive parameters found. Using zeros as starting parameters.
-/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:679: EstimationWarning: Non-invertible starting MA parameters found. Using zeros as starting parameters.
 (c) ARIMA                             300%     73.4     0.97    134.9     0.08
 (d) ARIMA                              90%     17.1     0.00    136.1     0.00
 (c) LSTM                              128%     49.8     0.10    135.6     0.00
@@ -129,10 +114,6 @@ Akşam yoğun, tatil
 (d) Dün aynı saat                     110%     34.1     0.06    149.3     0.00
 (c) Geçen hafta aynı saat             326%     92.1     1.49    144.2     0.26
 (d) Geçen hafta aynı saat             120%     36.0     0.17    146.9     0.01
-/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:679: EstimationWarning: Non-stationary starting autoregressive parameters found. Using zeros as starting parameters.
-/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:679: EstimationWarning: Non-invertible starting MA parameters found. Using zeros as starting parameters.
-/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:737: ConvergenceWarning: Maximum Likelihood optimization failed to converge. Check mle_retvals
-  mlefit = super().fit(
 (c) ARIMA                             294%     53.2     0.71    121.1     0.11
 (d) ARIMA                              81%      4.5     0.00    123.2     0.00
 (c) LSTM                              133%     36.4     0.08    132.8     0.00
