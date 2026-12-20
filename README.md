@@ -1,12 +1,12 @@
 # Network Weather Service
 
-Yapay zekâ ajanları için yük tahmini katmanı. CSE476/575 dönem projesi.
+A load-forecast layer for AI agents. CSE 476/575 term project.
 
-Baz istasyonu kendi yükünü tahmin edip hücredeki ajanlara yayınlar. Ajanlar ertelenebilir işlerini sessiz saatlere kaydırır, böylece insanların gördüğü yoğun saat tepesi düşer. Bu depo, fikri tek bir hücrenin Python simülasyonuyla sınar.
+The base station forecasts its own load and broadcasts the forecast to the agents in its cell. Agents move their deferrable work to quiet hours, so the busy-hour peak that humans experience goes down. This repository tests the idea with a Python simulation of a single cell, calibrated with [NVIDIA Sionna](https://github.com/NVlabs/sionna), and includes an interactive browser simulation and the final report.
 
-## Kurulum
+## Setup
 
-Python 3.14 ile test edildi. Depo klasöründe şu komutları çalıştırın:
+Tested with Python 3.14. Run these commands in the repository folder:
 
 ```bash
 python3 -m venv .venv
@@ -20,27 +20,27 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Çalıştırma
+## Running
 
 ```bash
 python -m nwl
 ```
 
-Komut senaryoların sonuç tablosunu yazdırır ve grafikleri `results/` klasörüne kaydeder.
+The command prints the results table for the scenarios and saves the plots to `results/`.
 
-Tahmin modellerini karşılaştırmak için:
+To compare the forecasting models:
 
 ```bash
 python -m nwl.evaluate_forecasts
 ```
 
-Modelleri simülatörün içinde, sentetik ve Milano trafiğiyle karşılaştırmak için:
+To compare the models inside the simulator, on synthetic and Milan traffic:
 
 ```bash
 python -m nwl.compare_forecasters
 ```
 
-Raporun deneyleri ayrı ayrı çalışır ve sonuçlarını `results/` altına CSV olarak yazar. Son komut grafikleri üretir:
+The report's experiments run separately and write their results to `results/` as CSV files. The last command draws the figures:
 
 ```bash
 python -m nwl.experiments main
@@ -62,19 +62,19 @@ python -m nwl.experiments broadcast
 python -m nwl.experiments plots
 ```
 
-Bu komutlar (`plots` dışında) Milano verisini `data/` altında bekler (aşağıya bakın). `main` ve `sweeps` birkaç on dakika sürebilir.
+These commands (except `plots`) expect the Milan data under `data/` (see below). `main` and `sweeps` can take several tens of minutes.
 
-## Veri
+## Data
 
-Gerçek veri olarak Milano'nun Telecom Italia kayıtlarının (1 Kasım 2013 - 1 Ocak 2014) CESNET TS-Zoo dönüşümü kullanılır. `TelecomItalia-telecommunications-service_provider-10_minutes.h5` dosyasını [Zenodo](https://doi.org/10.5281/zenodo.22721975) üzerinden indirip `data/tszoo/databases/TelecomItalia/` klasörüne koyun. Dosya 9,3 GB'tır.
+The real traffic comes from Telecom Italia's Milan records (1 November 2013 - 1 January 2014), in the CESNET TS-Zoo conversion. Download `TelecomItalia-telecommunications-service_provider-10_minutes.h5` from [Zenodo](https://doi.org/10.5281/zenodo.22721975) and place it in `data/tszoo/databases/TelecomItalia/`. The file is 9.3 GB.
 
-Veri kaynağı: BigDataChallenge yarışması. Barlacchi vd., "A multi-source dataset of urban life in the city of Milan and the Province of Trentino", *Scientific Data* 2:150055 (2015), [doi:10.1038/sdata.2015.55](https://doi.org/10.1038/sdata.2015.55). Veri Open Database License (ODbL 1.0) ile dağıtılır.
+Data source: the BigDataChallenge. Barlacchi et al., "A multi-source dataset of urban life in the city of Milan and the Province of Trentino", *Scientific Data* 2:150055 (2015), [doi:10.1038/sdata.2015.55](https://doi.org/10.1038/sdata.2015.55). The data are distributed under the Open Database License (ODbL 1.0).
 
-Veri değerleri ölçeklidir ve kareler baz istasyonu değildir. Bu projede 5×5 karelik bloklar (yaklaşık 1,2 km) tek hücre sayılır ve yük ölçeği varsayımdır.
+The values are scaled, and the grid squares are not base stations. In this project a block of 5×5 squares (about 1.2 km) counts as one cell, and the load scale is an assumption.
 
-## Sionna kalibrasyonu
+## Sionna calibration
 
-Hücre kapasitesi ve yayın kaybı [NVIDIA Sionna](https://github.com/NVlabs/sionna) ile hesaplanır. Sonuçlar `calibration/` klasöründe saklandığı için deneyleri çalıştırmak için bu adımlara gerek yoktur:
+Cell capacity and broadcast loss are computed with [NVIDIA Sionna](https://github.com/NVlabs/sionna). The results are stored in `calibration/`, so these steps are not needed to run the experiments:
 
 ```bash
 python -m nwl.sionna_cell
@@ -84,13 +84,13 @@ python -m nwl.sionna_cell
 python -m nwl.sionna_broadcast
 ```
 
-İkinci komut 15 dakika kadar sürer.
+The second command takes about 15 minutes.
 
-## Etkileşimli simülasyon
+## Interactive simulation
 
-`simulation/dist/network_weather.html` dosyası çift tıklanarak tarayıcıda açılır, sunucu gerekmez. Motor Python simülatörünün kurallarını kullanır. Tarayıcıda çalışmadıkları için ARIMA yerine haftalık şekil + AR(1) modeli vardır, LSTM yoktur.
+`simulation/dist/network_weather_page.html` opens in a browser with a double click; no server is needed. The engine uses the same rules as the Python simulator. Because they do not run in the browser, it uses a weekly shape + AR(1) model instead of ARIMA and has no LSTM.
 
-Kaynaklar değişince dosyayı yeniden üretmek için:
+To rebuild the file after changing the sources:
 
 ```bash
 python -m simulation.export_data
@@ -100,20 +100,29 @@ python -m simulation.export_data
 python -m simulation.build
 ```
 
-## Testler
+## Report
+
+The final report is written in IEEE LaTeX format in `paper/main.tex`, with its figures in `paper/figures/`. To build the PDF:
+
+```bash
+cd paper && tectonic main.tex
+```
+
+## Tests
 
 ```bash
 python -m pytest
 ```
 
-## Klasörler
+## Folders
 
-| Klasör | İçerik |
+| Folder | Contents |
 |---|---|
-| `nwl/` | Simülasyon kodu |
-| `tests/` | Otomatik testler |
-| `simulation/` | Etkileşimli tarayıcı simülasyonu |
-| `calibration/` | Sionna sonuçları |
-| `report/` | Raporun kod eki |
-| `data/` | Ham veri, depoya girmez |
-| `results/` | Üretilen grafik ve tablolar |
+| `nwl/` | Simulation code |
+| `tests/` | Automated tests |
+| `simulation/` | Interactive browser simulation |
+| `calibration/` | Sionna results |
+| `paper/` | Final report (IEEE LaTeX) |
+| `report/` | Detailed Turkish report and source-code appendix |
+| `data/` | Raw data, not in the repository |
+| `results/` | Generated figures and tables |
