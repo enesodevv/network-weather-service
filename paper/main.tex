@@ -19,16 +19,20 @@
 
 \begin{document}
 
-\title{Network Weather Service: A Congestion-Forecast Layer for AI Agents}
+\title{Network Weather Service: A Congestion-Forecast Layer for AI Agents\thanks{CSE 476/575 term project, Fall 2026.}}
 
 \author{
 \IEEEauthorblockN{Enes Ödev}
-\IEEEauthorblockA{Student ID: 220104004034\\
-CSE 476/575 Term Project, Fall 2026}
+\IEEEauthorblockA{Department of Computer Engineering\\
+Gebze Technical University\\
+Kocaeli, Türkiye\\
+Student ID: 220104004034}
 \and
 \IEEEauthorblockN{Görkem Uysal}
-\IEEEauthorblockA{Student ID: 230104004174\\
-CSE 476/575 Term Project, Fall 2026}
+\IEEEauthorblockA{Department of Computer Engineering\\
+Gebze Technical University\\
+Kocaeli, Türkiye\\
+Student ID: 230104004174}
 }
 
 \maketitle
@@ -43,7 +47,7 @@ mobile networks, load forecasting, AI agents, delay-tolerant traffic, herd effec
 
 \section{Introduction}
 
-Cellular load follows a strong daily rhythm, with an evening peak in many residential areas~\cite{barlacchi2015}. Humans use the network when they need it, so their traffic cannot be moved. AI agents are different: they work for their users around the clock, and a large share of their work can wait for hours. If agents knew when the cell would be quiet, they could move this work away from the peak. Today they do not know, so their traffic is added on top of the human peak and slows down human users.
+Cellular load follows a strong daily rhythm, with a midday or evening peak depending on the area~\cite{barlacchi2015}. Humans use the network when they need it, so their traffic cannot be moved. AI agents are different: they work for their users around the clock, and a large share of their work can wait for hours. If agents knew when the cell would be quiet, they could move this work away from the peak. Today they do not know, so their traffic is added on top of the human peak and slows down human users.
 
 This paper proposes the \emph{Network Weather Service}: the network publishes a ``weather forecast'' of its own load, and agents plan around it. Sharing a forecast creates a new risk. If every agent is told that 03:00 is the quietest time, every agent goes at 03:00 and the quiet slot becomes the worst moment of the day. We call this the \emph{herd effect}, and we place it at the centre of the design.
 
@@ -113,7 +117,7 @@ Field & Size & Meaning \\
 \end{tabular}
 \end{table}
 
-The confidence field carries the forecast's expected absolute error $e$ in load units: $c = 1 - e/0.5$, so $c=1$ means no error and $c=0$ means an error of at least half the capacity. The base station measures $e$ separately for every horizon from its own forecasts over the last two days, so the value is honest for every model.
+The confidence field carries the forecast's expected absolute error $e$ in load units: $c = 1 - e/0.5$, so $c=1$ means no error and $c=0$ means an error of at least half the capacity. The base station measures $e$ separately for every horizon from its own forecasts over the last two days, so the value is honest for every trained model. The perfect and error-injected reference forecasters publish a fixed confidence that matches their expected error.
 
 \subsection{Agent Scheduler}
 
@@ -180,7 +184,7 @@ Capacity (Mbps) & 101.1 & 122.8 & \textbf{131.9} & 159.1 \\
 
 \subsection{Broadcast Delivery (Sionna PHY)}
 
-The 486-byte message is encoded with the 5G LDPC code~\cite{ts38212} at rate 1/3, mapped to QPSK and sent over a block-fading channel (fading shared by 48 symbols and interleaved across frequency) with AWGN, using 400 messages per SNR point from $-14$ to $6$~dB. A receiver can combine the log-likelihood ratios of several copies of the same message. Each doubling of the copies gives about 3~dB of gain. Applying the measured message-error curves to the Sionna SINR distribution of the cell gives a mean loss of 35.0\% with one copy, 19.3\% with two and 8.7\% with four. Four copies cost only about 23{,}000 resource elements per 15 minutes, a negligible share of the cell.
+The 486-byte message is encoded with the 5G LDPC code~\cite{ts38212} at rate 1/3, mapped to QPSK and sent over a block-fading channel (fading shared by 48 symbols and interleaved across frequency) with AWGN, using 400 messages per SNR point from $-14$ to $6$~dB. A receiver can combine the log-likelihood ratios of several copies of the same message. Each doubling of the copies gives about 3.5~dB of gain. Applying the measured message-error curves to the Sionna SINR distribution of the cell gives a mean loss of 35.0\% with one copy, 19.3\% with two and 8.7\% with four. Four copies cost only about 23{,}000 resource elements per 15 minutes, a negligible share of the cell.
 
 \section{Implementation and Open-Source Artifacts}\label{sec:impl}
 
@@ -196,7 +200,7 @@ Every random draw comes from a fixed seed, so all tables and figures in this pap
 
 \subsection{Interactive Browser Simulation}
 
-To make the results tangible we built \emph{Network Weather}, a single HTML file that runs without a server (Fig.~\ref{fig:sim}). It re-implements the cell, task and scheduler rules of the Python simulator in JavaScript and uses the real Milan traces and the Sionna values. A 10-day run takes about 40~ms, so results update immediately when a setting changes. The user can choose the traffic trace, forecast model, agent share, urgent share, longest deadline, forecast error and number of broadcast copies, and can switch the widening window on and off. Ready-made presets reproduce the main findings: the normal day, the herd effect, a bad forecast and its fix, weak coverage and too many agents. The cell view shows agents sending, waiting and failing to hear the forecast; a strip shows the next 24 hours of forecast and the quiet window; and the latest broadcast is shown as real protocol bytes. Because the browser cannot run statsmodels or PyTorch, it uses a lighter ``weekly shape + AR(1)'' model instead of ARIMA and has no LSTM. Its trends match the Python results (for example, with a perfect forecast in the evening cell, a peak of 88\% for (b) and 82\% for (d), against 90\% and 83\% in Python), but all numbers in this paper come from Python.
+To make the results tangible we built \emph{Network Weather}, a single HTML file that runs without a server (Fig.~\ref{fig:sim}). It re-implements the cell, task and scheduler rules of the Python simulator in JavaScript and uses the real Milan traces and the Sionna values. A 10-day run takes about 40~ms, so results update immediately when a setting changes. The user can choose the traffic trace, forecast model, agent share, urgent share, longest deadline, forecast error and number of broadcast copies, and can switch the widening window on and off. Ready-made presets reproduce the main findings: the normal day, the herd effect, a bad forecast and its fix, weak coverage and too many agents. The cell view shows agents sending, waiting and failing to hear the forecast; a strip shows the next 24 hours of forecast and the quiet window; and the latest broadcast is shown as real protocol bytes. Because the browser cannot run statsmodels or PyTorch, it uses a lighter ``weekly shape + AR(1)'' model instead of ARIMA and has no LSTM. Its trends match the Python results (for example, with a perfect forecast in the evening cell, a peak of 88\% for (b) and 82\% for (d), against 89\% and 83\% in Python), but all numbers in this paper come from Python.
 
 \begin{figure}[t]
 \centering
@@ -354,7 +358,7 @@ Most of our parameters are assumptions, so we changed them one at a time (Fig.~\
 
 \section{Limitations}
 
-The results should be read with these limitations in mind. The congestion threshold, load scale, agent share, task sizes and deadlines are assumptions, and no real agent workload data exist yet; real agents may not follow the human daily shape. A $5\times5$ block stands in for a real cell, and one block of each type was tested. Seeds change tasks and scheduling choices but not human traffic. The error weight $w=2$ was chosen by looking at the synthetic and evening results, without a formal search. The load meter does not count the slowdown of tasks during congestion. We assume that all agents follow the rule and that broadcasts are authentic; misbehaving agents and spoofed forecasts were not studied. The Sionna capacity depends on the chosen band and on a single-antenna setup. The Milan data date from 2013--2014.
+The results should be read with these limitations in mind. The congestion threshold, load scale, agent share, task sizes and deadlines are assumptions, and no real agent workload data exist yet; real agents may not follow the human daily shape. A $5\times5$ block stands in for a real cell, and one block of each type was tested. Seeds change tasks and scheduling choices but not human traffic. The error weight $w=2$ was chosen by looking at the synthetic and evening results, without a formal search. The load meter does not count the slowdown of tasks during congestion. In the broadcast-loss experiment, the simulator only records a broadcast for slots in which a deferrable task arrives; an agent that missed recent broadcasts and reaches back to a slot with no recorded broadcast sends at once. This makes broadcast loss look slightly more harmful than it is, mainly at night. We assume that all agents follow the rule and that broadcasts are authentic; misbehaving agents and spoofed forecasts were not studied. The Sionna capacity depends on the chosen band and on a single-antenna setup. The Milan data date from 2013--2014.
 
 \section{Conclusion}
 
