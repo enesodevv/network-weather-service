@@ -1,0 +1,61 @@
+
+Sentetik veri: 42 gün eğitim, 14 gün test
+Model                        MAE    RMSE     15 dk   1 saat   6 saat  24 saat
+Hareketli ortalama         0.180   0.225     0.077    0.128    0.203    0.068
+Dün aynı saat              0.026   0.035     0.023    0.024    0.024    0.025
+Geçen hafta aynı saat      0.028   0.039     0.026    0.027    0.025    0.027
+ARIMA                      0.022   0.030     0.009    0.016    0.021    0.021
+LSTM                       0.023   0.032     0.021    0.020    0.020    0.024
+
+Sentetik eğriyle korelasyon
+Merkez                      0.39
+Ortalama                    0.43
+Akşam yoğun                 0.87
+
+Milano, Merkez: normal günler (13-22 Aralık)
+Model                        MAE    RMSE     15 dk   1 saat   6 saat  24 saat
+Hareketli ortalama         0.203   0.261     0.036    0.065    0.222    0.066
+Dün aynı saat              0.061   0.108     0.054    0.052    0.056    0.055
+Geçen hafta aynı saat      0.025   0.034     0.023    0.023    0.022    0.023
+ARIMA                      0.022   0.030     0.005    0.007    0.020    0.024
+LSTM                       0.037   0.047     0.023    0.032    0.038    0.034
+
+Milano, Merkez: tatil (23 Aralık-1 Ocak)
+Model                        MAE    RMSE     15 dk   1 saat   6 saat  24 saat
+Hareketli ortalama         0.099   0.136     0.024    0.037    0.108    0.062
+Dün aynı saat              0.060   0.092     0.063    0.056    0.063    0.063
+Geçen hafta aynı saat      0.133   0.193     0.134    0.129    0.134    0.130
+ARIMA                      0.153   0.216     0.010    0.026    0.131    0.177
+LSTM                       0.197   0.259     0.109    0.123    0.200    0.189
+
+Milano, Ortalama: normal günler (13-22 Aralık)
+Model                        MAE    RMSE     15 dk   1 saat   6 saat  24 saat
+Hareketli ortalama         0.101   0.133     0.016    0.032    0.114    0.036
+Dün aynı saat              0.036   0.063     0.030    0.028    0.029    0.028
+Geçen hafta aynı saat      0.016   0.023     0.018    0.015    0.016    0.014
+ARIMA                      0.036   0.045     0.014    0.018    0.039    0.036
+LSTM                       0.020   0.027     0.029    0.023    0.024    0.023
+
+Milano, Ortalama: tatil (23 Aralık-1 Ocak)
+Model                        MAE    RMSE     15 dk   1 saat   6 saat  24 saat
+Hareketli ortalama         0.059   0.076     0.011    0.020    0.071    0.028
+Dün aynı saat              0.032   0.047     0.027    0.026    0.028    0.026
+Geçen hafta aynı saat      0.057   0.081     0.050    0.050    0.052    0.053
+ARIMA                      0.090   0.114     0.014    0.035    0.080    0.052
+LSTM                       0.066   0.090     0.043    0.044    0.064    0.061
+
+Milano, Akşam yoğun: normal günler (13-22 Aralık)
+Model                        MAE    RMSE     15 dk   1 saat   6 saat  24 saat
+Hareketli ortalama         0.113   0.142     0.026    0.063    0.128    0.038
+Dün aynı saat              0.043   0.057     0.040    0.044    0.040    0.043
+Geçen hafta aynı saat      0.047   0.062     0.042    0.042    0.040    0.041
+ARIMA                      0.037   0.048     0.025    0.033    0.033    0.038
+LSTM                       0.040   0.050     0.034    0.046    0.038    0.041
+
+Milano, Akşam yoğun: tatil (23 Aralık-1 Ocak)
+Model                        MAE    RMSE     15 dk   1 saat   6 saat  24 saat
+Hareketli ortalama         0.101   0.128     0.028    0.043    0.127    0.037
+Dün aynı saat              0.036   0.047     0.040    0.036    0.033    0.033
+Geçen hafta aynı saat      0.071   0.087     0.060    0.069    0.055    0.057
+ARIMA                      0.101   0.125     0.035    0.067    0.064    0.085
+LSTM                       0.112   0.132     0.085    0.104    0.098    0.079

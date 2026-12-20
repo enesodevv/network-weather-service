@@ -116,4 +116,4 @@ python -m pytest
 | `calibration/` | Sionna sonuçları |
 | `report/` | Raporun kod eki |
 | `data/` | Ham veri, depoya girmez |
-| `results/` | Üretilen grafik ve tablolar, depoya girmez |
+| `results/` | Üretilen grafik ve tablolar |

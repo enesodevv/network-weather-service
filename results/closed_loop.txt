@@ -1,0 +1,147 @@
+3 tohum, 8 ölçüm günü
+
+Sentetik
+                                      Tepe   Tık.dk   Kayıp%  Gecikme   İhlal%
+(a) Ajan yok                           83%     27.6     0.00      0.0     0.00
+(b) Tahmini yok say                   110%    146.5     0.21     10.3     0.00
+(c) Kusursuz tahmin                   294%    122.4     0.76    161.1     0.03
+(d) Kusursuz tahmin                    92%     76.2     0.00    163.3     0.00
+(c) Hareketli ortalama                110%    146.5     0.21     10.3     0.00
+(d) Hareketli ortalama                109%    149.7     0.17     28.1     0.00
+(c) Dün aynı saat                     264%    126.9     0.76    160.9     0.03
+(d) Dün aynı saat                      96%     90.0     0.00    159.3     0.00
+(c) Geçen hafta aynı saat             277%    123.2     0.77    154.9     0.04
+(d) Geçen hafta aynı saat              93%     81.8     0.00    159.9     0.00
+/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:679: EstimationWarning: Non-stationary starting autoregressive parameters found. Using zeros as starting parameters.
+/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:679: EstimationWarning: Non-invertible starting MA parameters found. Using zeros as starting parameters.
+(c) ARIMA                             253%    117.4     0.56    158.9     0.03
+(d) ARIMA                              92%     76.7     0.00    159.5     0.00
+(c) LSTM                              133%     98.5     0.09    158.9     0.00
+(d) LSTM                               92%     77.0     0.00    163.5     0.00
+
+Merkez, normal
+                                      Tepe   Tık.dk   Kayıp%  Gecikme   İhlal%
+(a) Ajan yok                           55%      0.0     0.00      0.0     0.00
+(b) Tahmini yok say                    81%     40.0     0.00     10.4     0.00
+(c) Kusursuz tahmin                   124%      8.9     0.02    208.4     0.00
+(d) Kusursuz tahmin                    69%      1.5     0.00    192.8     0.00
+(c) Hareketli ortalama                 81%     40.0     0.00     10.4     0.00
+(d) Hareketli ortalama                 81%     42.0     0.00     34.3     0.00
+(c) Dün aynı saat                     122%     24.5     0.07    205.5     0.00
+(d) Dün aynı saat                      79%      7.6     0.00    198.7     0.00
+(c) Geçen hafta aynı saat             112%     19.4     0.02    204.6     0.00
+(d) Geçen hafta aynı saat              78%      6.2     0.00    198.0     0.00
+/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:679: EstimationWarning: Non-stationary starting autoregressive parameters found. Using zeros as starting parameters.
+(c) ARIMA                              97%      8.5     0.00    196.2     0.00
+(d) ARIMA                              70%      1.9     0.00    188.2     0.00
+(c) LSTM                               69%      2.2     0.00    204.3     0.00
+(d) LSTM                               69%      2.2     0.00    195.7     0.00
+
+Merkez, tatil
+                                      Tepe   Tık.dk   Kayıp%  Gecikme   İhlal%
+(a) Ajan yok                           24%      0.0     0.00      0.0     0.00
+(b) Tahmini yok say                    51%      0.0     0.00     10.4     0.00
+(c) Kusursuz tahmin                   151%     10.0     0.12    192.6     0.05
+(d) Kusursuz tahmin                    44%      0.0     0.00    167.5     0.00
+(c) Hareketli ortalama                 51%      0.0     0.00     10.4     0.00
+(d) Hareketli ortalama                 49%      0.0     0.00     54.8     0.00
+(c) Dün aynı saat                     122%     12.2     0.06    196.6     0.00
+(d) Dün aynı saat                      56%      0.0     0.00    183.5     0.00
+(c) Geçen hafta aynı saat             114%      8.9     0.03    209.9     0.00
+(d) Geçen hafta aynı saat              52%      0.2     0.00    204.1     0.00
+/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:679: EstimationWarning: Non-stationary starting autoregressive parameters found. Using zeros as starting parameters.
+/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:679: EstimationWarning: Non-invertible starting MA parameters found. Using zeros as starting parameters.
+/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:737: ConvergenceWarning: Maximum Likelihood optimization failed to converge. Check mle_retvals
+  mlefit = super().fit(
+(c) ARIMA                             117%      6.8     0.06    127.8     0.00
+(d) ARIMA                              45%      0.0     0.00    134.2     0.00
+(c) LSTM                               46%      0.0     0.00    182.9     0.00
+(d) LSTM                               42%      0.0     0.00    172.0     0.00
+
+Ortalama, normal
+                                      Tepe   Tık.dk   Kayıp%  Gecikme   İhlal%
+(a) Ajan yok                           32%      0.0     0.00      0.0     0.00
+(b) Tahmini yok say                    53%      0.0     0.00     10.4     0.00
+(c) Kusursuz tahmin                   160%     14.1     0.11    196.4     0.00
+(d) Kusursuz tahmin                    46%      0.0     0.00    173.5     0.00
+(c) Hareketli ortalama                 53%      0.0     0.00     10.4     0.00
+(d) Hareketli ortalama                 53%      0.0     0.00     62.2     0.00
+(c) Dün aynı saat                     147%     19.5     0.11    190.4     0.00
+(d) Dün aynı saat                      57%      0.0     0.00    177.3     0.00
+(c) Geçen hafta aynı saat             149%     17.0     0.09    185.6     0.00
+(d) Geçen hafta aynı saat              56%      0.0     0.00    180.0     0.00
+/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:679: EstimationWarning: Non-stationary starting autoregressive parameters found. Using zeros as starting parameters.
+/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:737: ConvergenceWarning: Maximum Likelihood optimization failed to converge. Check mle_retvals
+  mlefit = super().fit(
+(c) ARIMA                             116%      9.1     0.02    173.1     0.00
+(d) ARIMA                              49%      0.0     0.00    165.0     0.00
+(c) LSTM                               51%      0.0     0.00    188.2     0.00
+(d) LSTM                               47%      0.0     0.00    175.4     0.00
+
+Ortalama, tatil
+                                      Tepe   Tık.dk   Kayıp%  Gecikme   İhlal%
+(a) Ajan yok                           19%      0.0     0.00      0.0     0.00
+(b) Tahmini yok say                    41%      0.0     0.00     10.5     0.00
+(c) Kusursuz tahmin                   140%     11.5     0.06    186.9     0.00
+(d) Kusursuz tahmin                    36%      0.0     0.00    158.2     0.00
+(c) Hareketli ortalama                 41%      0.0     0.00     10.5     0.00
+(d) Hareketli ortalama                 39%      0.0     0.00     95.3     0.00
+(c) Dün aynı saat                     127%     12.4     0.08    183.1     0.00
+(d) Dün aynı saat                      47%      0.0     0.00    166.0     0.00
+(c) Geçen hafta aynı saat             136%     14.9     0.09    198.5     0.00
+(d) Geçen hafta aynı saat              44%      0.0     0.00    185.8     0.00
+/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:679: EstimationWarning: Non-stationary starting autoregressive parameters found. Using zeros as starting parameters.
+/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:737: ConvergenceWarning: Maximum Likelihood optimization failed to converge. Check mle_retvals
+  mlefit = super().fit(
+(c) ARIMA                             117%      8.7     0.06    133.6     0.00
+(d) ARIMA                              40%      0.0     0.00    139.1     0.00
+(c) LSTM                               46%      0.0     0.00    170.2     0.00
+(d) LSTM                               35%      0.0     0.00    159.2     0.00
+
+Akşam yoğun, normal
+                                      Tepe   Tık.dk   Kayıp%  Gecikme   İhlal%
+(a) Ajan yok                           64%      0.0     0.00      0.0     0.00
+(b) Tahmini yok say                    91%     56.9     0.00     10.4     0.00
+(c) Kusursuz tahmin                   323%     95.7     1.44    147.7     0.15
+(d) Kusursuz tahmin                    85%      8.5     0.00    152.3     0.00
+(c) Hareketli ortalama                 91%     56.9     0.00     10.4     0.00
+(d) Hareketli ortalama                 91%     51.9     0.00     50.1     0.00
+(c) Dün aynı saat                     327%    122.8     1.90    146.4     0.30
+(d) Dün aynı saat                     114%     95.8     0.10    150.7     0.00
+(c) Geçen hafta aynı saat             332%    110.9     1.75    145.4     0.23
+(d) Geçen hafta aynı saat             131%     72.3     0.20    148.4     0.00
+/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:679: EstimationWarning: Non-stationary starting autoregressive parameters found. Using zeros as starting parameters.
+/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:679: EstimationWarning: Non-invertible starting MA parameters found. Using zeros as starting parameters.
+(c) ARIMA                             300%     73.4     0.97    134.9     0.08
+(d) ARIMA                              90%     17.1     0.00    136.1     0.00
+(c) LSTM                              128%     49.8     0.10    135.6     0.00
+(d) LSTM                               82%      4.9     0.00    146.1     0.00
+
+Akşam yoğun, tatil
+                                      Tepe   Tık.dk   Kayıp%  Gecikme   İhlal%
+(a) Ajan yok                           52%      0.0     0.00      0.0     0.00
+(b) Tahmini yok say                    79%      3.0     0.00     10.4     0.00
+(c) Kusursuz tahmin                   311%     69.0     1.01    147.4     0.11
+(d) Kusursuz tahmin                    74%      0.6     0.00    152.8     0.00
+(c) Hareketli ortalama                 79%      3.0     0.00     10.4     0.00
+(d) Hareketli ortalama                 79%      2.2     0.00     60.8     0.00
+(c) Dün aynı saat                     295%     95.6     1.35    147.5     0.16
+(d) Dün aynı saat                     110%     34.1     0.06    149.3     0.00
+(c) Geçen hafta aynı saat             326%     92.1     1.49    144.2     0.26
+(d) Geçen hafta aynı saat             120%     36.0     0.17    146.9     0.01
+/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:679: EstimationWarning: Non-stationary starting autoregressive parameters found. Using zeros as starting parameters.
+/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:679: EstimationWarning: Non-invertible starting MA parameters found. Using zeros as starting parameters.
+/Users/gorkem/Desktop/mcn/.venv/lib/python3.14/site-packages/statsmodels/tsa/statespace/mlemodel.py:737: ConvergenceWarning: Maximum Likelihood optimization failed to converge. Check mle_retvals
+  mlefit = super().fit(
+(c) ARIMA                             294%     53.2     0.71    121.1     0.11
+(d) ARIMA                              81%      4.5     0.00    123.2     0.00
+(c) LSTM                              133%     36.4     0.08    132.8     0.00
+(d) LSTM                               75%      1.0     0.00    142.2     0.00
+
+Tahmin gürültüsüne dayanıklılık, Sentetik
+                                      Tepe   Tık.dk   Kayıp%  Gecikme   İhlal%
+(d) gürültü 0.00                       92%     76.2     0.00    163.3     0.00
+(d) gürültü 0.05                       92%     77.6     0.00    161.3     0.00
+(d) gürültü 0.10                       92%     81.7     0.00    159.9     0.00
+(d) gürültü 0.20                       93%     86.3     0.00    157.2     0.00
+(d) gürültü 0.30                       94%     97.0     0.00    155.9     0.00
